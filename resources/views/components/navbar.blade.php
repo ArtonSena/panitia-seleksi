@@ -45,7 +45,7 @@
                 <li class="nav-item">
                     <a href="{{ route('seleksi') }}"
                         class="nav-link px-3 {{ request()->routeIs('seleksi') ? 'active' : 'text-secondary' }}">
-                        Seleksi
+                        Pengumuman
                     </a>
                 </li>
 
@@ -81,27 +81,34 @@
                     <li class="nav-item">
                         <a href="{{ route('register') }}"
                             class="btn btn-primary px-4 rounded-pill shadow-sm">
-                            Daftar Sekarang
+                            Daftar 
                         </a>
                     </li>
                 @else
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle text-dark fw-medium"
-                            href="#" role="button"
-                            data-bs-toggle="dropdown" aria-expanded="false">
-                            {{ Auth::user()->name }}
-                        </a>
+                    @if (Auth::user()->isAdmin())
+                        <li class="nav-item">
+                            <a href="{{ route('admin.index') }}"
+                                class="btn btn-outline-primary px-4 rounded-pill">
+                                Panel Admin
+                            </a>
+                        </li>
+                    @else
+                        <li class="nav-item">
+                            <a href="{{ route('pelamar.profil') }}"
+                                class="btn btn-outline-primary px-4 rounded-pill">
+                                Profil Saya
+                            </a>
+                        </li>
+                    @endif
 
-                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
-                            <li>
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-                                    <button type="submit" class="dropdown-item text-danger">
-                                        Keluar
-                                    </button>
-                                </form>
-                            </li>
-                        </ul>
+                    <li class="nav-item">
+                        <form method="POST" action="{{ route('logout') }}" class="m-0">
+                            @csrf
+                            <button type="submit"
+                                class="btn btn-primary px-4 rounded-pill shadow-sm">
+                                Logout
+                            </button>
+                        </form>
                     </li>
                 @endguest
 

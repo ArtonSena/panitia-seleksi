@@ -12,28 +12,31 @@ use Illuminate\Validation\Rules;
 class AuthController extends Controller
 {
     // Menampilkan halaman login
-    public function showLogin()
+    public function showLogin(Request $request)
     {
-        // Pertahankan hasil verifikasi hanya ketika kembali
-        // dari tombol Verify melalui redirect.
-        if (
-            !session('captcha_verified') ||
-            !session()->has('captcha_verified_display')
-        ) {
-            $this->generateCaptcha();
+        // Pastikan sesi akun sebelumnya tidak terbawa saat mengakses halaman login
+        if (Auth::check()) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
         }
 
-        return view('auth.login', [
-            'captchaQuestion' => session('captcha_question'),
-            'captchaVerified' => session('captcha_verified_display', false),
-        ]);
+        $this->generateCaptcha('login');
+
+        return response()
+            ->view('auth.login', [
+                'captchaQuestion' => session('login_captcha_question'),
+            ])
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            ->header('Pragma', 'no-cache')
+            ->header('Expires', 'Sat, 01 Jan 2000 00:00:00 GMT');
     }
 
-    // Membuat CAPTCHA matematika
-    private function generateCaptcha()
+    // Membuat CAPTCHA matematika sederhana (angka 1-9)
+    private function generateCaptcha(string $prefix = 'login'): void
     {
-        $number1 = random_int(1, 20);
-        $number2 = random_int(1, 20);
+        $number1 = random_int(1, 9);
+        $number2 = random_int(1, 9);
 
         $operator = random_int(0, 1) === 0 ? '+' : '-';
 
@@ -49,155 +52,208 @@ class AuthController extends Controller
         }
 
         session([
-            'captcha_answer' => $answer,
-            'captcha_question' => "$number1 $operator $number2",
-            'captcha_verified' => false,
+            "{$prefix}_captcha_answer" => $answer,
+            "{$prefix}_captcha_question" => "$number1 $operator $number2",
         ]);
-
-        session()->forget('captcha_verified_display');
     }
 
-    // Memproses login dan verifikasi CAPTCHA
-    public function login(Request $request)
+    /**
+     * Tambahkan validasi jawaban CAPTCHA ke validator terhadap nilai di session.
+     */
+    private function attachCaptchaValidation($validator, Request $request, string $prefix): void
     {
-        $action = $request->input('action', 'login');
-
-        // =====================================
-        // VERIFIKASI CAPTCHA
-        // =====================================
-        if ($action === 'verify') {
-
-            $validator = Validator::make($request->all(), [
-                'captcha_answer' => ['required', 'integer'],
-            ], [
-                'captcha_answer.required' => 'Jawaban CAPTCHA wajib diisi.',
-                'captcha_answer.integer' => 'Jawaban CAPTCHA harus berupa angka.',
-            ]);
-
-            if ($validator->fails()) {
-                return back()
-                    ->withErrors($validator)
-                    ->withInput($request->only('email'));
+        $validator->after(function ($validator) use ($request, $prefix) {
+            if ($validator->errors()->has('captcha_answer')) {
+                return;
             }
 
-            $captchaAnswer = session('captcha_answer');
+            $captchaAnswer = session("{$prefix}_captcha_answer");
+            $rawCaptcha = $request->input('captcha_answer');
 
-            // Periksa jawaban CAPTCHA
             if (
                 $captchaAnswer === null ||
-                (int) $request->captcha_answer !== (int) $captchaAnswer
+                filter_var($rawCaptcha, FILTER_VALIDATE_INT) === false ||
+                (int) $rawCaptcha !== (int) $captchaAnswer
             ) {
-                $this->generateCaptcha();
-
-                return back()
-                    ->withErrors([
-                        'captcha_answer' => 'Jawaban CAPTCHA salah. Silakan coba lagi.'
-                    ])
-                    ->withInput($request->only('email'));
+                $validator->errors()->add(
+                    'captcha_answer',
+                    'Jawaban CAPTCHA salah. Silakan coba lagi.'
+                );
             }
+        });
+    }
 
-            // CAPTCHA berhasil diverifikasi
-            session([
-                'captcha_verified' => true,
-            ]);
-
-            // Hapus jawaban lama agar tidak digunakan kembali
-            session()->forget('captcha_answer');
-
-            return back()
-                ->with('captcha_verified_display', true)
-                ->with('success', 'Verifikasi berhasil. Silakan tekan Log In.');
-        }
-
-        // =====================================
-        // PROSES LOGIN
-        // =====================================
-
-        // Cegah login jika CAPTCHA belum diverifikasi
-        if (!session('captcha_verified')) {
-            return back()
-                ->withErrors([
-                    'captcha_answer' => 'Silakan verifikasi CAPTCHA terlebih dahulu.'
-                ])
-                ->withInput($request->only('email'));
-        }
-
-        // Validasi email dan password
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required'],
+    /**
+     * Validasi input NIK, password, dan CAPTCHA saat login.
+     */
+    private function validateLoginRequest(Request $request): array
+    {
+        $validator = Validator::make($request->all(), [
+            'nik' => ['required', 'regex:/^\d+$/', 'digits_between:10,16'],
+            'password' => ['required', 'string'],
+            'captcha_answer' => ['required', 'integer'],
+        ], [
+            'nik.required' => 'NIK wajib diisi.',
+            'nik.regex' => 'NIK harus berupa angka.',
+            'nik.digits_between' => 'NIK harus terdiri dari 10 hingga 16 digit angka.',
+            'password.required' => 'Password wajib diisi.',
+            'captcha_answer.required' => 'Jawaban CAPTCHA wajib diisi.',
+            'captcha_answer.integer' => 'Jawaban CAPTCHA harus berupa angka.',
         ]);
 
-        // Hapus status CAPTCHA sebelum proses autentikasi
+        $this->attachCaptchaValidation($validator, $request, 'login');
+
+        if (!$validator->fails()) {
+            return ['fails' => false, 'errors' => []];
+        }
+
+        $nikEmpty = trim((string) $request->input('nik', '')) === '';
+        $passwordEmpty = trim((string) $request->input('password', '')) === '';
+
+        if ($nikEmpty && $passwordEmpty) {
+            return [
+                'fails' => true,
+                'errors' => ['Silakan isi NIK dan kata sandi Anda terlebih dahulu untuk melanjutkan.'],
+            ];
+        }
+
+        return [
+            'fails' => true,
+            'errors' => $validator->errors()->all(),
+        ];
+    }
+
+    // Memproses login dan memeriksa CAPTCHA saat tombol login ditekan
+    public function login(Request $request)
+    {
+        // Jangan sampai pengguna otomatis masuk menggunakan sesi atau akun sebelumnya
+        if (Auth::check()) {
+            Auth::logout();
+        }
+
+        $validation = $this->validateLoginRequest($request);
+
+        if ($validation['fails']) {
+            $this->generateCaptcha('login');
+
+            return back()
+                ->withErrors($validation['errors'])
+                ->withInput($request->only('nik'));
+        }
+
+        // Hapus CAPTCHA sebelum proses autentikasi
         session()->forget([
-            'captcha_answer',
-            'captcha_question',
-            'captcha_verified',
-            'captcha_verified_display',
+            'login_captcha_answer',
+            'login_captcha_question',
         ]);
 
-        // Periksa akun pengguna
-        if (Auth::attempt(
-            $credentials,
-            $request->boolean('remember')
-        )) {
+        $nik = trim((string) $request->input('nik'));
+        $password = (string) $request->input('password');
+
+        // Pastikan autentikasi memverifikasi NIK dan password terhadap akun di database
+        $user = User::where('nik', $nik)->first();
+
+        if (
+            $nik !== '' &&
+            $password !== '' &&
+            $user !== null &&
+            Hash::check($password, $user->password) &&
+            Auth::attempt(
+                ['nik' => $nik, 'password' => $password],
+                $request->boolean('remember')
+            )
+        ) {
             $request->session()->regenerate();
 
-            return redirect()->intended(route('home'));
+            if (Auth::user()?->isAdmin()) {
+                return redirect()->intended(route('admin.index'));
+            }
+
+            return redirect()->intended(route('pelamar.beranda'));
         }
 
-        // Jika login gagal, buat CAPTCHA baru
-        $this->generateCaptcha();
+        // Jika login gagal, pastikan tidak ada sesi autentikasi dan buat CAPTCHA baru
+        Auth::logout();
+        $this->generateCaptcha('login');
 
         return back()
             ->withErrors([
-                'email' => 'Email atau password tidak sesuai.'
+                'nik' => 'NIK atau password tidak sesuai.',
             ])
-            ->withInput($request->only('email'));
+            ->withInput($request->only('nik'));
     }
 
     // Menampilkan halaman registrasi
     public function showRegister()
     {
-        return view('auth.register');
+        $this->generateCaptcha('register');
+
+        return response()
+            ->view('auth.register', [
+                'captchaQuestion' => session('register_captcha_question'),
+            ])
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            ->header('Pragma', 'no-cache')
+            ->header('Expires', 'Sat, 01 Jan 2000 00:00:00 GMT');
     }
 
     // Memproses registrasi
     public function register(Request $request)
     {
-        $validated = $request->validate([
+        $validator = Validator::make($request->all(), [
             'name' => ['required', 'string', 'max:255'],
-
+            'nik' => ['required', 'digits:16', 'unique:users,nik'],
             'email' => [
                 'required',
                 'string',
                 'email',
                 'max:255',
-                'unique:users,email'
+                'unique:users,email',
             ],
-
             'password' => [
                 'required',
                 'confirmed',
-                Rules\Password::defaults()
+                Rules\Password::defaults(),
             ],
-
-            'terms' => ['accepted'],
+            'captcha_answer' => ['required', 'integer'],
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
+            'nik.required' => 'NIK wajib diisi.',
+            'nik.digits' => 'NIK harus terdiri dari 16 digit angka.',
+            'nik.unique' => 'NIK sudah terdaftar.',
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email sudah terdaftar.',
-            'password.required' => 'Password wajib diisi.',
-            'password.confirmed' => 'Konfirmasi password tidak sesuai.',
-            'terms.accepted' => 'Anda harus menyetujui syarat dan ketentuan.',
+            'password.required' => 'Password pendaftaran wajib diisi.',
+            'password.confirmed' => 'Konfirmasi password pendaftaran tidak sesuai.',
+            'captcha_answer.required' => 'Jawaban CAPTCHA wajib diisi.',
+            'captcha_answer.integer' => 'Jawaban CAPTCHA harus berupa angka.',
+        ]);
+
+        $this->attachCaptchaValidation($validator, $request, 'register');
+
+        if ($validator->fails()) {
+            $this->generateCaptcha('register');
+
+            return back()
+                ->withErrors($validator)
+                ->withInput($request->except('password', 'password_confirmation', 'captcha_answer'));
+        }
+
+        $validated = $validator->validated();
+
+        session()->forget([
+            'register_captcha_answer',
+            'register_captcha_question',
         ]);
 
         // Simpan akun ke database
         User::create([
             'name' => $validated['name'],
+            'nik' => $validated['nik'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
+            'role' => 'pelamar',
         ]);
 
         // Arahkan ke halaman login setelah registrasi
@@ -205,7 +261,7 @@ class AuthController extends Controller
             ->route('login')
             ->with(
                 'success',
-                'Pendaftaran berhasil. Silakan masuk menggunakan akun Anda.'
+                'Pendaftaran berhasil. Silakan masuk menggunakan NIK dan password Anda.'
             );
     }
 

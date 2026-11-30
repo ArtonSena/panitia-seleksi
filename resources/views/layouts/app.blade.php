@@ -30,11 +30,13 @@
 
         html {
             scroll-behavior: smooth;
+            overscroll-behavior: none;
         }
 
         body {
             font-family: 'Segoe UI', system-ui, sans-serif;
             color: var(--page-heading);
+            overscroll-behavior: none;
         }
 
         main {
@@ -893,9 +895,54 @@
             display: none;
         }
 
-        /* Desktop (≥992px): 4 kartu per baris. Sembunyikan panah pada ujung baris (kartu ke-4 dan ke-8) */
+        /* Desktop (≥992px): Alur zig-zag / U-turn: 01→02→03→04 ↓ 05→06→07→08 (kanan ke kiri di baris 2) */
         @media (min-width: 992px) {
-            .timeline-step-item:nth-child(4) .timeline-arrow-connector,
+            .timeline-step-item:nth-child(5) {
+                grid-column: 4;
+                grid-row: 2;
+            }
+
+            .timeline-step-item:nth-child(6) {
+                grid-column: 3;
+                grid-row: 2;
+            }
+
+            .timeline-step-item:nth-child(7) {
+                grid-column: 2;
+                grid-row: 2;
+            }
+
+            .timeline-step-item:nth-child(8) {
+                grid-column: 1;
+                grid-row: 2;
+            }
+
+            /* Panah ke bawah dari 04 langsung ke 05 */
+            .timeline-step-item:nth-child(4) .timeline-arrow-connector {
+                right: auto;
+                left: 50%;
+                top: auto;
+                bottom: -21px;
+                transform: translate(-50%, 50%);
+            }
+
+            .timeline-step-item:nth-child(4) .timeline-arrow-connector .arrow-horizontal {
+                display: none;
+            }
+
+            .timeline-step-item:nth-child(4) .timeline-arrow-connector .arrow-vertical {
+                display: block;
+            }
+
+            /* Panah ke kiri di baris 2 (05 → 06 → 07 → 08) */
+            .timeline-step-item:nth-child(5) .timeline-arrow-connector,
+            .timeline-step-item:nth-child(6) .timeline-arrow-connector,
+            .timeline-step-item:nth-child(7) .timeline-arrow-connector {
+                right: auto;
+                left: -16px;
+                transform: translate(-50%, -50%) rotate(180deg);
+            }
+
             .timeline-step-item:nth-child(8) .timeline-arrow-connector {
                 display: none;
             }
@@ -1177,7 +1224,11 @@
 <body class="bg-light d-flex flex-column min-vh-100">
 
     {{-- Navbar --}}
-    @include('components.navbar')
+    @hasSection('navbar')
+        @yield('navbar')
+    @else
+        @include('components.navbar')
+    @endif
 
     {{-- Konten halaman --}}
     <main id="main-content" class="flex-grow-1">
@@ -1185,7 +1236,11 @@
     </main>
 
     {{-- Footer --}}
-    @include('components.footer')
+    @hasSection('footer')
+        @yield('footer')
+    @else
+        @include('components.footer')
+    @endif
 
     {{-- Bootstrap JS --}}
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

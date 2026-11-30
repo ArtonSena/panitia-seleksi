@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Beranda - Panitia Seleksi Pemerintah Kota Bogor')
 @section('meta_description',
@@ -7,15 +7,10 @@
 
 @section('content')
 
-    {{-- ===============================
-     HERO SECTION DENGAN SLIDESHOW BACKGROUND
-     =============================== --}}
     <section class="hero-section" aria-labelledby="hero-heading">
         {{-- Slideshow Background Images --}}
         <div class="hero-slideshow" aria-hidden="true">
             <div class="hero-slide active" style="background-image: url('{{ asset('images/bg_bgr.jpg') }}');"></div>
-            <div class="hero-slide" style="background-image: url('{{ asset('images/bg_bgr2.jpg') }}');"></div>
-            <div class="hero-slide" style="background-image: url('{{ asset('images/bg_bgr3.jpg') }}');"></div>
             <div class="hero-overlay"></div>
         </div>
 
@@ -320,6 +315,7 @@
             </div>
         </div>
     </section>
+
 
 @endsection
 
