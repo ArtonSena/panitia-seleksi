@@ -62,12 +62,10 @@
                 </li>
 
                 <li class="nav-item">
-                    <span class="nav-link px-2 text-muted"
-                        style="opacity: 0.55; cursor: not-allowed; pointer-events: none;"
-                        aria-disabled="true"
-                        title="Menu Status belum aktif">
+                    <a href="{{ route('pelamar.status.index') }}"
+                        class="nav-link px-2 {{ request()->routeIs('pelamar.status.*') ? 'active text-primary fw-semibold' : 'text-secondary' }}">
                         Status
-                    </span>
+                    </a>
                 </li>
 
                 <li class="nav-item ms-lg-1">

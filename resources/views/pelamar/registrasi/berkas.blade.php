@@ -169,7 +169,152 @@
             padding: 20px 22px;
             margin-top: 24px;
         }
+
+        .summary-section {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+            padding: 20px 22px;
+            margin-top: 24px;
+        }
+
+        .summary-table thead th {
+            background: #FFFFFF;
+            color: #64748B;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border-bottom: 1px solid #E2E8F0;
+            padding: 10px 12px;
+            white-space: nowrap;
+        }
+
+        .summary-table tbody td {
+            vertical-align: middle;
+            padding: 13px 12px;
+            border-bottom: 1px solid #F1F5F9;
+            font-size: 0.88rem;
+            color: #1E293B;
+        }
+
+        .summary-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .btn-action-edit {
+            border: 1px solid #E2E8F0;
+            background: #FFFFFF;
+            color: #0B1F3A;
+            border-radius: 999px;
+            padding: 4px 14px;
+            font-size: 0.76rem;
+            font-weight: 600;
+        }
+
+        .btn-action-edit:hover {
+            background: #EFF6FF;
+            border-color: #93C5FD;
+            color: #164A8A;
+        }
+
+        .btn-action-delete {
+            border: 1px solid #FECACA;
+            background: #FEF2F2;
+            color: #DC2626;
+            border-radius: 999px;
+            padding: 4px 14px;
+            font-size: 0.76rem;
+            font-weight: 600;
+        }
+
+        .btn-action-delete:hover {
+            background: #FEE2E2;
+            color: #B91C1C;
+        }
+
+        .floating-toast-notice {
+            position: fixed;
+            top: 90px;
+            right: 24px;
+            z-index: 1080;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #164A8A;
+            color: #FFFFFF;
+            padding: 12px 18px;
+            border-radius: 12px;
+            box-shadow: 0 10px 28px rgba(11, 31, 58, 0.22);
+            font-size: 0.88rem;
+            font-weight: 600;
+            max-width: 400px;
+        }
+
+        .floating-toast-close {
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 1.1rem;
+            line-height: 1;
+            padding: 0 0 0 6px;
+            cursor: pointer;
+        }
+
+        .berkas-item-card,
+        .summary-table tbody td {
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 575.98px) {
+            .reg-wrap {
+                padding: 20px 0 36px;
+            }
+
+            .reg-card {
+                padding: 18px 16px;
+                border-radius: 14px;
+            }
+
+            .reg-title {
+                font-size: 1.18rem;
+            }
+
+            .reg-steps {
+                gap: 6px;
+            }
+
+            .reg-step-pill {
+                flex: 1 1 calc(50% - 6px);
+                justify-content: center;
+                padding: 6px 10px;
+                font-size: 0.7rem;
+            }
+
+            .selected-jabatan-box,
+            .berkas-item-card,
+            .tambahan-section,
+            .summary-section {
+                padding: 14px;
+            }
+
+            .floating-toast-notice {
+                top: 76px;
+                left: 16px;
+                right: 16px;
+                max-width: none;
+            }
+        }
     </style>
+
+    @if (session('success'))
+        <div id="floatingBerkasToast" class="floating-toast-notice" role="status" aria-live="polite">
+            <i class="bi bi-check-circle-fill fs-5" aria-hidden="true"></i>
+            <span>{{ session('success') }}</span>
+            <button type="button" class="floating-toast-close" aria-label="Tutup notifikasi"
+                onclick="document.getElementById('floatingBerkasToast')?.remove()">&times;</button>
+        </div>
+    @endif
 
     @php
         $progressPercent = 66;
@@ -259,136 +404,140 @@
 
             <div class="info-strip d-flex align-items-center gap-2">
                 <i class="bi bi-info-circle-fill flex-shrink-0" aria-hidden="true"></i>
-                <span>Pilih dari dokumen yang sudah pernah diunggah (Opsi A), atau unggah dokumen baru (Opsi B), lalu tekan tombol <strong>Simpan</strong> pada masing-masing persyaratan.</span>
+                <span>Pilih dari dokumen yang sudah pernah diunggah (Opsi A), atau unggah dokumen baru (Opsi B) pada masing-masing persyaratan, lalu tekan tombol <strong>Simpan</strong> di bawah persyaratan terakhir.</span>
             </div>
 
-            @forelse ($jabatan->persyaratans as $dok)
-                @php
-                    $uploaded = $uploadedByPersyaratan->get($dok->id);
-                @endphp
-                <div class="berkas-item-card">
-                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                        <span class="fw-semibold text-dark" style="font-size: 0.94rem;">
-                            {!! $dok->sanitized_nama !!}
-                        </span>
-                        @if ($dok->wajib)
-                            <span class="badge rounded-pill px-2 py-1"
-                                style="background: #DBEAFE; color: #164A8A; font-size: 0.7rem;">
-                                Wajib
-                            </span>
-                        @else
-                            <span class="badge rounded-pill px-2 py-1"
-                                style="background: #F1F5F9; color: #475569; font-size: 0.7rem;">
-                                Opsional
-                            </span>
-                        @endif
+            @if ($jabatan->persyaratans->isNotEmpty())
+                <form method="POST"
+                    action="{{ route('pelamar.registrasi.berkas.save') }}"
+                    enctype="multipart/form-data">
+                    @csrf
 
-                        @if ($uploaded)
-                            <span class="badge rounded-pill px-2 py-1"
-                                style="background: #DCFCE7; color: #166534; font-size: 0.7rem;">
-                                Terunggah
-                            </span>
-                        @endif
-                    </div>
+                    @foreach ($jabatan->persyaratans as $dok)
+                        @php
+                            $uploaded = $uploadedByPersyaratan->get($dok->id);
+                        @endphp
+                        <div class="berkas-item-card">
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                <span class="fw-semibold text-dark" style="font-size: 0.94rem;">
+                                    {!! $dok->sanitized_nama !!}
+                                </span>
+                                @if ($dok->wajib)
+                                    <span class="badge rounded-pill px-2 py-1"
+                                        style="background: #DBEAFE; color: #164A8A; font-size: 0.7rem;">
+                                        Wajib
+                                    </span>
+                                @else
+                                    <span class="badge rounded-pill px-2 py-1"
+                                        style="background: #F1F5F9; color: #475569; font-size: 0.7rem;">
+                                        Opsional
+                                    </span>
+                                @endif
 
-                    @if ($dok->hasTemplateFile())
-                        <div class="small mb-2">
-                            Template tersedia:
-                            <a href="{{ route('pelamar.registrasi.template', $dok) }}"
-                                class="text-primary fw-semibold text-decoration-none">
-                                Unduh Template
-                            </a>
-                        </div>
-                    @endif
+                                @if ($uploaded)
+                                    <span class="badge rounded-pill px-2 py-1"
+                                        style="background: #DCFCE7; color: #166534; font-size: 0.7rem;">
+                                        Terunggah
+                                    </span>
+                                @endif
+                            </div>
 
-                    @if ($dok->keterangan)
-                        <div class="text-muted small mb-2">{{ $dok->keterangan }}</div>
-                    @endif
-
-                    @if ($uploaded)
-                        <div class="small mb-3 p-2 rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-2"
-                            style="background: #EFF6FF; border: 1px solid #BFDBFE;">
-                            <span class="text-dark">
-                                <i class="bi bi-file-earmark-check text-primary me-1" aria-hidden="true"></i>
-                                File tersimpan: <strong>{{ $uploaded->file_original_name }}</strong>
-                            </span>
-                            <a href="{{ route('pelamar.registrasi.berkas.file', $uploaded) }}"
-                                class="text-primary fw-semibold text-decoration-none">
-                                Lihat File
-                            </a>
-                        </div>
-                    @endif
-
-                    <form method="POST"
-                        action="{{ route('pelamar.registrasi.berkas.save') }}"
-                        enctype="multipart/form-data">
-                        @csrf
-                        <input type="hidden" name="persyaratan_id" value="{{ $dok->id }}">
-
-                        <div class="row g-3 align-items-stretch mb-3">
-                            {{-- OPSI A --}}
-                            <div class="col-md-5">
-                                <div class="berkas-option-box">
-                                    <span class="opsi-badge opsi-a-badge">Opsi A</span>
-                                    <label for="existing-{{ $dok->id }}" class="form-label field-label-sm d-block">
-                                        Pilih Dokumen Tersimpan
-                                    </label>
-                                    <select id="existing-{{ $dok->id }}"
-                                        name="existing_dokumen_id"
-                                        class="form-select form-select-sm"
-                                        style="border-radius: 8px; border-color: #E2E8F0;">
-                                        @if ($userLibrary->isEmpty())
-                                            <option value="">-- Belum ada file yang diupload --</option>
-                                        @else
-                                            <option value="">-- Pilih file yang sudah diupload --</option>
-                                            @foreach ($userLibrary as $lib)
-                                                <option value="{{ $lib->id }}"
-                                                    @selected($uploaded && (int) $uploaded->pelamar_dokumen_id === (int) $lib->id)>
-                                                    {{ $lib->nama_dokumen }}
-                                                </option>
-                                            @endforeach
-                                        @endif
-                                    </select>
+                            @if ($dok->hasTemplateFile())
+                                <div class="small mb-2">
+                                    Template tersedia:
+                                    <a href="{{ route('pelamar.registrasi.template', $dok) }}"
+                                        class="text-primary fw-semibold text-decoration-none">
+                                        Unduh Template
+                                    </a>
                                 </div>
-                            </div>
+                            @endif
 
-                            <div class="col-md-2 d-flex align-items-center justify-content-center">
-                                <span class="atau-pill">ATAU</span>
-                            </div>
+                            @if ($dok->keterangan)
+                                <div class="text-muted small mb-2">{{ $dok->keterangan }}</div>
+                            @endif
 
-                            {{-- OPSI B --}}
-                            <div class="col-md-5">
-                                <div class="berkas-option-box">
-                                    <span class="opsi-badge opsi-b-badge">Opsi B</span>
-                                    <label for="file-{{ $dok->id }}" class="form-label field-label-sm d-block">
-                                        Upload Dokumen Baru
-                                    </label>
-                                    <input type="file"
-                                        id="file-{{ $dok->id }}"
-                                        name="file"
-                                        class="form-control form-control-sm"
-                                        style="border-radius: 8px; border-color: #E2E8F0;"
-                                        accept=".pdf,.jpg,.jpeg,.png">
-                                    <div class="text-muted mt-1" style="font-size: 0.72rem;">
-                                        Format: PDF/JPG/PNG, maks 5MB.
+                            @if ($uploaded)
+                                <div class="small mb-3 p-2 rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-2"
+                                    style="background: #EFF6FF; border: 1px solid #BFDBFE;">
+                                    <span class="text-dark">
+                                        <i class="bi bi-file-earmark-check text-primary me-1" aria-hidden="true"></i>
+                                        File tersimpan: <strong>{{ $uploaded->file_original_name }}</strong>
+                                    </span>
+                                    <a href="{{ route('pelamar.registrasi.berkas.file', ['lamaranDokumen' => $uploaded, 'preview' => 1]) }}"
+                                        target="_blank" rel="noopener"
+                                        class="text-primary fw-semibold text-decoration-none">
+                                        Lihat File
+                                    </a>
+                                </div>
+                            @endif
+
+                            <div class="row g-3 align-items-stretch">
+                                {{-- OPSI A --}}
+                                <div class="col-md-5">
+                                    <div class="berkas-option-box">
+                                        <span class="opsi-badge opsi-a-badge">Opsi A</span>
+                                        <label for="existing-{{ $dok->id }}" class="form-label field-label-sm d-block">
+                                            Pilih Dokumen Tersimpan
+                                        </label>
+                                        <select id="existing-{{ $dok->id }}"
+                                            name="dokumen[{{ $dok->id }}][existing_dokumen_id]"
+                                            class="form-select form-select-sm"
+                                            style="border-radius: 8px; border-color: #E2E8F0;">
+                                            @if ($userLibrary->isEmpty())
+                                                <option value="">-- Belum ada file yang diupload --</option>
+                                            @else
+                                                <option value="">-- Pilih file yang sudah diupload --</option>
+                                                @foreach ($userLibrary as $lib)
+                                                    <option value="{{ $lib->id }}"
+                                                        @selected($uploaded && (int) $uploaded->pelamar_dokumen_id === (int) $lib->id)>
+                                                        {{ $lib->nama_dokumen }}
+                                                    </option>
+                                                @endforeach
+                                            @endif
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-2 d-flex align-items-center justify-content-center">
+                                    <span class="atau-pill">ATAU</span>
+                                </div>
+
+                                {{-- OPSI B --}}
+                                <div class="col-md-5">
+                                    <div class="berkas-option-box">
+                                        <span class="opsi-badge opsi-b-badge">Opsi B</span>
+                                        <label for="file-{{ $dok->id }}" class="form-label field-label-sm d-block">
+                                            Upload Dokumen Baru
+                                        </label>
+                                        <input type="file"
+                                            id="file-{{ $dok->id }}"
+                                            name="dokumen[{{ $dok->id }}][file]"
+                                            class="form-control form-control-sm"
+                                            style="border-radius: 8px; border-color: #E2E8F0;"
+                                            accept=".pdf,.jpg,.jpeg,.png">
+                                        <div class="text-muted mt-1" style="font-size: 0.72rem;">
+                                            Format: PDF/JPG/PNG, maks 5MB.
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
+                    @endforeach
 
+                    <div class="d-flex justify-content-end mt-3 mb-2">
                         <button type="submit"
-                            class="btn btn-primary btn-sm rounded-pill px-4 py-1 fw-semibold"
-                            style="font-size: 0.78rem;">
+                            class="btn btn-primary rounded-pill px-5 py-2 fw-semibold shadow-sm"
+                            style="font-size: 0.82rem;">
                             SIMPAN
                         </button>
-                    </form>
-                </div>
-            @empty
+                    </div>
+                </form>
+            @else
                 <div class="text-center text-muted py-4 small border rounded-3 bg-light"
                     style="border-color: #E2E8F0 !important;">
                     Belum ada persyaratan dokumen untuk jabatan ini.
                 </div>
-            @endforelse
+            @endif
 
             {{-- Dokumen Tambahan (Opsional) --}}
             <div class="tambahan-section">
@@ -491,12 +640,90 @@
                 </div>
             </div>
 
-            {{-- Footer Navigation --}}
-            <div class="mt-4 p-3 rounded-3 border bg-light small text-muted" style="border-color: #E2E8F0 !important;">
-                Pastikan seluruh dokumen wajib sudah terunggah sebelum melanjutkan ke tahap Review.
-            </div>
+            {{-- Ringkasan Dokumen Anda (muncul setelah dokumen disimpan) --}}
+            @if ($ringkasanDokumens->isNotEmpty())
+                <div class="summary-section">
+                    <h2 class="fw-bold mb-1" style="color: #0B1F3A; font-size: 1rem;">Ringkasan Dokumen Anda</h2>
+                    <p class="text-muted small mb-3">
+                        Menampilkan semua dokumen yang sudah dipilih/diunggah. Gunakan Edit untuk mengganti file atau Hapus jika salah.
+                    </p>
 
-            <div class="mt-3 pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2"
+                    <div class="table-responsive">
+                        <table class="table summary-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Jenis</th>
+                                    <th>File</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($ringkasanDokumens as $docItem)
+                                    @php
+                                        $docStatus = $docItem->status ?: ($docItem->pelamarDokumen?->status ?? 'Pending');
+                                    @endphp
+                                    <tr>
+                                        <td class="fw-medium text-dark">
+                                            {{ $docItem->nama_dokumen }}
+                                            @if ($docItem->is_tambahan)
+                                                <span class="badge rounded-pill ms-1"
+                                                    style="background: #F1F5F9; color: #475569; font-size: 0.68rem;">
+                                                    Tambahan
+                                                </span>
+                                            @endif
+                                        </td>
+                                        <td>
+                                            <a href="{{ route('pelamar.registrasi.berkas.file', ['lamaranDokumen' => $docItem, 'preview' => 1]) }}"
+                                                target="_blank" rel="noopener"
+                                                class="text-primary fw-semibold text-decoration-none">
+                                                Lihat
+                                            </a>
+                                        </td>
+                                        <td class="text-secondary">
+                                            {{ $docStatus }}
+                                        </td>
+                                        <td>
+                                            <div class="d-flex flex-wrap gap-2">
+                                                <button type="button"
+                                                    class="btn-action-edit"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#editBerkasModal"
+                                                    data-action="{{ route('pelamar.registrasi.berkas.update', $docItem) }}"
+                                                    data-nama="{{ $docItem->nama_dokumen }}"
+                                                    data-is-tambahan="{{ $docItem->is_tambahan ? '1' : '0' }}"
+                                                    data-lib-id="{{ $docItem->pelamar_dokumen_id ?? '' }}">
+                                                    Edit
+                                                </button>
+
+                                                <form method="POST"
+                                                    action="{{ route('pelamar.registrasi.berkas.destroy', $docItem) }}"
+                                                    class="m-0"
+                                                    onsubmit="return confirm('Hapus dokumen {{ addslashes($docItem->nama_dokumen) }} dari lamaran ini?');">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="btn-action-delete">
+                                                        Hapus
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            @endif
+
+            {{-- Footer Navigation --}}
+            @if (! $allRequiredUploaded)
+                <div class="mt-4 p-3 rounded-3 border bg-light small text-muted" style="border-color: #E2E8F0 !important;">
+                    Pastikan seluruh dokumen wajib sudah terunggah sebelum melanjutkan ke tahap Review.
+                </div>
+            @endif
+
+            <div class="mt-4 pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2"
                 style="border-color: #F1F5F9 !important;">
                 <a href="{{ route('pelamar.registrasi.jabatan') }}"
                     class="btn btn-outline-secondary rounded-pill px-4 py-2 fw-semibold"
@@ -504,14 +731,137 @@
                     SEBELUMNYA
                 </a>
 
-                <button type="button"
-                    class="btn btn-primary rounded-pill px-4 py-2 fw-semibold"
-                    style="font-size: 0.8rem;"
-                    title="{{ $allRequiredUploaded ? 'Tahap Review belum diaktifkan' : 'Lengkapi seluruh dokumen wajib terlebih dahulu' }}"
-                    disabled>
-                    LANJUT KE REVIEW
-                </button>
+                @if ($allRequiredUploaded)
+                    <a href="{{ route('pelamar.registrasi.review') }}"
+                        class="btn btn-primary rounded-pill px-4 py-2 fw-semibold shadow-sm"
+                        style="font-size: 0.8rem;">
+                        LANJUT KE REVIEW
+                    </a>
+                @else
+                    <button type="button"
+                        class="btn btn-primary rounded-pill px-4 py-2 fw-semibold"
+                        style="font-size: 0.8rem;"
+                        title="Lengkapi seluruh dokumen wajib terlebih dahulu"
+                        disabled>
+                        LANJUT KE REVIEW
+                    </button>
+                @endif
             </div>
+        </div>
+    </div>
+
+    {{-- Modal Edit Dokumen --}}
+    <div class="modal fade" id="editBerkasModal" tabindex="-1" aria-labelledby="editBerkasModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-bottom px-4 py-3" style="border-color: #E2E8F0 !important;">
+                    <div>
+                        <h5 class="modal-title fw-bold" id="editBerkasModalLabel" style="color: #0B1F3A;">
+                            Edit Dokumen Persyaratan
+                        </h5>
+                        <div class="text-muted small" id="editBerkasSubTitle"></div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+
+                <form id="editBerkasForm" method="POST" action="" enctype="multipart/form-data">
+                    @csrf
+                    @method('PUT')
+
+                    <div class="modal-body px-4 py-3">
+                        <div class="mb-3 d-none" id="editNamaDokumenWrap">
+                            <label for="edit_nama_dokumen" class="form-label field-label-sm">Nama Dokumen</label>
+                            <input type="text"
+                                id="edit_nama_dokumen"
+                                name="nama_dokumen"
+                                class="form-control form-control-sm"
+                                style="border-radius: 8px; border-color: #E2E8F0;">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="edit_existing_dokumen_id" class="form-label field-label-sm">
+                                Opsi A: Pilih dari Dokumen Tersimpan
+                            </label>
+                            <select id="edit_existing_dokumen_id"
+                                name="existing_dokumen_id"
+                                class="form-select form-select-sm"
+                                style="border-radius: 8px; border-color: #E2E8F0;">
+                                <option value="">-- Pilih file tersimpan --</option>
+                                @foreach ($userLibrary as $lib)
+                                    <option value="{{ $lib->id }}">{{ $lib->nama_dokumen }} ({{ $lib->file_original_name }})</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="mb-1">
+                            <label for="edit_file_pengganti" class="form-label field-label-sm">
+                                Opsi B: Upload File Pengganti (Opsional)
+                            </label>
+                            <input type="file"
+                                id="edit_file_pengganti"
+                                name="file"
+                                class="form-control form-control-sm"
+                                style="border-radius: 8px; border-color: #E2E8F0;"
+                                accept=".pdf,.jpg,.jpeg,.png">
+                            <div class="text-muted mt-1" style="font-size: 0.72rem;">
+                                Format: PDF/JPG/PNG, maks 5MB. Jika upload file baru, file baru akan digunakan.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer border-top px-4 py-3" style="border-color: #E2E8F0 !important;">
+                        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">
+                            Batal
+                        </button>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                            Simpan Perubahan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const toastEl = document.getElementById('floatingBerkasToast');
+            if (toastEl) {
+                setTimeout(function () {
+                    toastEl.remove();
+                }, 4500);
+            }
+
+            const modalEl = document.getElementById('editBerkasModal');
+            if (!modalEl) return;
+
+            modalEl.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                if (!button) return;
+
+                const action = button.getAttribute('data-action') || '';
+                const nama = button.getAttribute('data-nama') || '';
+                const isTambahan = button.getAttribute('data-is-tambahan') === '1';
+                const libId = button.getAttribute('data-lib-id') || '';
+
+                document.getElementById('editBerkasForm').setAttribute('action', action);
+                document.getElementById('editBerkasSubTitle').textContent = nama;
+                document.getElementById('edit_existing_dokumen_id').value = libId;
+                document.getElementById('edit_file_pengganti').value = '';
+
+                const namaWrap = document.getElementById('editNamaDokumenWrap');
+                const namaInput = document.getElementById('edit_nama_dokumen');
+                if (isTambahan) {
+                    namaWrap.classList.remove('d-none');
+                    namaInput.value = nama;
+                    namaInput.required = true;
+                } else {
+                    namaWrap.classList.add('d-none');
+                    namaInput.value = '';
+                    namaInput.required = false;
+                }
+            });
+        });
+    </script>
         </div>
     </div>
 @endsection

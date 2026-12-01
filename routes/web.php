@@ -2,9 +2,11 @@
 
 use App\Http\Controllers\Admin\JabatanController;
 use App\Http\Controllers\Admin\JadwalController;
+use App\Http\Controllers\Admin\LamaranController;
 use App\Http\Controllers\Admin\PengumumanController;
 use App\Http\Controllers\Admin\PengumumanDetailController;
 use App\Http\Controllers\Admin\PersyaratanController;
+use App\Http\Controllers\Admin\PertanyaanController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
@@ -12,6 +14,7 @@ use App\Http\Controllers\Pelamar\BerandaController;
 use App\Http\Controllers\Pelamar\DokumenController;
 use App\Http\Controllers\Pelamar\ProfilController;
 use App\Http\Controllers\Pelamar\RegistrasiController;
+use App\Http\Controllers\Pelamar\StatusController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -21,6 +24,8 @@ Route::get('/seleksi', [HomeController::class, 'seleksi'])->name('seleksi');
 Route::get('/dasar-hukum', function () {
     return view('dasar-hukum');
 })->name('dasar-hukum');
+
+Route::post('/pertanyaan', [HomeController::class, 'storePertanyaan'])->name('pertanyaan.store');
 
 Route::get('/arsip', [HomeController::class, 'arsip'])->name('arsip');
 
@@ -53,16 +58,23 @@ Route::middleware(['auth', 'role:pelamar'])->group(function () {
     Route::post('/registrasi/jabatan', [RegistrasiController::class, 'selectJabatan'])->name('pelamar.registrasi.jabatan.select');
     Route::get('/registrasi/berkas', [RegistrasiController::class, 'berkas'])->name('pelamar.registrasi.berkas');
     Route::post('/registrasi/berkas/simpan', [RegistrasiController::class, 'saveBerkas'])->name('pelamar.registrasi.berkas.save');
+    Route::put('/registrasi/berkas/file/{lamaranDokumen}', [RegistrasiController::class, 'updateBerkasItem'])->name('pelamar.registrasi.berkas.update');
+    Route::delete('/registrasi/berkas/file/{lamaranDokumen}', [RegistrasiController::class, 'destroyBerkasItem'])->name('pelamar.registrasi.berkas.destroy');
     Route::post('/registrasi/berkas/tambahan', [RegistrasiController::class, 'storeTambahan'])->name('pelamar.registrasi.berkas.tambahan');
     Route::delete('/registrasi/berkas/tambahan/{lamaranDokumen}', [RegistrasiController::class, 'destroyTambahan'])->name('pelamar.registrasi.berkas.tambahan.destroy');
     Route::get('/registrasi/template/{persyaratan}', [RegistrasiController::class, 'downloadTemplate'])->name('pelamar.registrasi.template');
     Route::get('/registrasi/berkas/file/{lamaranDokumen}', [RegistrasiController::class, 'downloadBerkas'])->name('pelamar.registrasi.berkas.file');
+    Route::get('/registrasi/review', [RegistrasiController::class, 'review'])->name('pelamar.registrasi.review');
+    Route::post('/registrasi/review/kirim', [RegistrasiController::class, 'submit'])->name('pelamar.registrasi.submit');
 
     Route::get('/dokumen', [DokumenController::class, 'index'])->name('pelamar.dokumen.index');
     Route::post('/dokumen', [DokumenController::class, 'store'])->name('pelamar.dokumen.store');
     Route::put('/dokumen/{pelamarDokumen}', [DokumenController::class, 'update'])->name('pelamar.dokumen.update');
     Route::delete('/dokumen/{pelamarDokumen}', [DokumenController::class, 'destroy'])->name('pelamar.dokumen.destroy');
     Route::get('/dokumen/{pelamarDokumen}/lihat', [DokumenController::class, 'download'])->name('pelamar.dokumen.lihat');
+
+    Route::get('/status', [StatusController::class, 'index'])->name('pelamar.status.index');
+    Route::post('/status/{lamaran}/kirim-perbaikan', [StatusController::class, 'kirimPerbaikan'])->name('pelamar.status.perbaikan');
 });
 
 Route::get('/pengumuman/{pengumumanDetail}', [HomeController::class, 'showPengumuman'])->name('pengumuman.detail');
@@ -111,4 +123,14 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/jadwal/{jadwal}/edit', [JadwalController::class, 'edit'])->name('jadwal.edit');
     Route::put('/jadwal/{jadwal}', [JadwalController::class, 'update'])->name('jadwal.update');
     Route::delete('/jadwal/{jadwal}', [JadwalController::class, 'destroy'])->name('jadwal.destroy');
+
+    Route::get('/pertanyaan', [PertanyaanController::class, 'index'])->name('pertanyaan.index');
+    Route::patch('/pertanyaan/{pertanyaan}', [PertanyaanController::class, 'update'])->name('pertanyaan.update');
+    Route::delete('/pertanyaan/{pertanyaan}', [PertanyaanController::class, 'destroy'])->name('pertanyaan.destroy');
+
+    Route::get('/lamaran', [LamaranController::class, 'index'])->name('lamaran.index');
+    Route::patch('/lamaran/{lamaran}/status', [LamaranController::class, 'updateStatus'])->name('lamaran.status');
+    Route::get('/lamaran/{lamaran}/dokumen', [LamaranController::class, 'dokumen'])->name('lamaran.dokumen');
+    Route::patch('/lamaran/dokumen/{lamaranDokumen}', [LamaranController::class, 'updateDokumenStatus'])->name('lamaran.dokumen.update');
+    Route::get('/lamaran/dokumen/{lamaranDokumen}/file', [LamaranController::class, 'viewDokumenFile'])->name('lamaran.dokumen.file');
 });

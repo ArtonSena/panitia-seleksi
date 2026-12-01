@@ -289,7 +289,7 @@
                             </div>
                             <div class="small text-muted mb-2 d-flex align-items-center gap-2">
                                 <span>No. Registrasi: <strong>{{ $lamaran->no_registrasi ?? '-' }}</strong></span>
-                                <span class="badge-draft">{{ ucfirst($lamaran->status) }}</span>
+                                <span class="badge-draft">{{ $lamaran->status_label }}</span>
                             </div>
 
                             <div class="table-responsive">
@@ -313,8 +313,19 @@
                                                         Lihat Dokumen
                                                     </a>
                                                 </td>
-                                                <td><span class="badge-pending">Pending</span></td>
-                                                <td class="text-muted">-</td>
+                                                <td>
+                                                    @php
+                                                        $dokStatus = $dok->status ?? 'Pending';
+                                                    @endphp
+                                                    @if ($dokStatus === 'Approved')
+                                                        <span class="badge rounded-pill px-2 py-1" style="background: #DCFCE7; color: #166534; font-size: 0.74rem; font-weight: 600;">Approved</span>
+                                                    @elseif ($dokStatus === 'Rejected')
+                                                        <span class="badge rounded-pill px-2 py-1" style="background: #FEE2E2; color: #DC2626; font-size: 0.74rem; font-weight: 600;">Rejected</span>
+                                                    @else
+                                                        <span class="badge-pending">Pending</span>
+                                                    @endif
+                                                </td>
+                                                <td class="text-muted">{{ $dok->catatan ?: '-' }}</td>
                                                 <td>
                                                     <a href="{{ route('pelamar.registrasi.berkas') }}"
                                                         class="btn-action-edit text-decoration-none">

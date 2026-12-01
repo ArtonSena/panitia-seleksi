@@ -62,6 +62,12 @@
                         aria-labelledby="adminDropdown">
                         <li>
                             <a class="dropdown-item py-2 px-3 fw-medium text-dark"
+                                href="{{ route('admin.lamaran.index') }}">
+                                Lamaran
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item py-2 px-3 fw-medium text-dark"
                                 href="{{ route('admin.jabatan.index') }}">
                                 Jabatan
                             </a>
@@ -94,6 +100,12 @@
                             <a class="dropdown-item py-2 px-3 fw-medium text-dark"
                                 href="{{ route('admin.pengumuman-detail.index') }}">
                                 Detail Pengumuman
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item py-2 px-3 fw-medium text-dark"
+                                href="{{ route('admin.pertanyaan.index') }}">
+                                Pertanyaan
                             </a>
                         </li>
                     </ul>

@@ -3,150 +3,235 @@
 @section('meta_description', 'Frequently Asked Questions (FAQ) seputar seleksi di Pemerintah Kota Bogor.')
 @section('content')
 
-<div class="py-4 border-bottom" style="background-color: #EAF2FB;">
-    <div class="container">
-        <nav aria-label="Breadcrumb">
-            <ol class="breadcrumb mb-1">
-            </ol>
-        </nav>
-
-        <h1 class="fw-bold mb-1">FAQ (Tanya Jawab)</h1>
-        <p class="text-muted mb-0">
-            Pertanyaan yang sering diajukan seputar proses seleksi di lingkungan Pemerintah Kota Bogor.
-        </p>
-    </div>
-</div>
-
-<section class="py-5" aria-labelledby="faq-heading" style="background-color: #F8FAFC;">
+<section class="py-4 py-md-5" aria-labelledby="faq-heading" style="background-color: #F8FAFC;">
     <div class="container">
 
-        <h2 class="visually-hidden" id="faq-heading">Daftar FAQ</h2>
+        {{-- Header Card Pusat Bantuan --}}
+        <div class="card border shadow-sm rounded-3 mb-3 bg-white">
+            <div class="card-body p-4">
+                <div class="text-uppercase fw-bold mb-1" style="font-size: 0.78rem; letter-spacing: 0.04em; color: #D97706;">
+                    Pusat Bantuan
+                </div>
+                <h1 class="h3 fw-bold mb-1" id="faq-heading" style="color: #0B1F3A;">
+                    Pertanyaan yang Sering Diajukan
+                </h1>
+                <p class="text-muted mb-2" style="font-size: 0.94rem;">
+                    Informasi ringkas seputar akun pelamar, proses pendaftaran, dan pengumuman hasil seleksi.
+                </p>
+                <ul class="text-muted mb-0 ps-3" style="font-size: 0.9rem;">
+                    <li>Langkah membuat Akun Pelamar dan aktivasi</li>
+                    <li>Cara mengajukan lamaran dan mengunggah dokumen</li>
+                    <li>Status seleksi, pengumuman, dan bantuan lupa kata sandi</li>
+                </ul>
+            </div>
+        </div>
 
         {{-- Bagian FAQ --}}
-        <div class="accordion" id="accordionFAQ">
+        <div class="accordion rounded-3 overflow-hidden shadow-sm border" id="accordionFAQ">
 
-            {{-- Item 1 --}}
-            <div class="accordion-item border-0 mb-3 shadow-sm rounded-4 overflow-hidden">
-                <h3 class="accordion-header" id="headingOne">
+            {{-- Item 1 (Terbuka Default) --}}
+            <div class="accordion-item border-0 border-bottom">
+                <h2 class="accordion-header" id="headingOne">
                     <button
-                        class="accordion-button collapsed fw-bold text-dark bg-white"
+                        class="accordion-button fw-medium"
                         type="button"
                         data-bs-toggle="collapse"
                         data-bs-target="#collapseOne"
-                        aria-expanded="false"
+                        aria-expanded="true"
                         aria-controls="collapseOne"
                     >
-                        <i class="bi bi-question-circle-fill text-primary me-3 flex-shrink-0" aria-hidden="true"></i>
-                        Bagaimana cara mendaftar seleksi?
+                        Apa itu portal seleksi BUMD?
                     </button>
-                </h3>
+                </h2>
 
-                <div id="collapseOne" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
-                    <div class="accordion-body text-muted bg-white border-top">
-                        <p>Pendaftaran dilakukan melalui portal resmi seleksi ini. Langkah-langkahnya:</p>
-
-                        <ol class="mb-3">
-                            <li>Buat akun di halaman <a href="{{ route('register') }}" class="text-primary fw-medium">Daftar</a></li>
-                            <li>Login dan lengkapi profil Anda</li>
-                            <li>Pilih posisi yang tersedia di halaman <a href="{{ route('seleksi') }}" class="text-primary fw-medium">Seleksi</a></li>
-                            <li>Unggah dokumen persyaratan</li>
-                            <li>Submit formulir pendaftaran</li>
-                        </ol>
-
+                <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#accordionFAQ">
+                    <div class="accordion-body text-secondary bg-white border-top">
                         <p class="mb-0">
-                            Pastikan semua dokumen sudah lengkap dan valid sebelum mengirimkan pendaftaran.
+                            Portal ini adalah laman resmi Panitia Seleksi BUMD Kota Bogor untuk informasi, pendaftaran,
+                            dan pengajuan lamaran pada seleksi jabatan. Semua pelamar wajib membuat Akun Pelamar sebelum mendaftar.
                         </p>
                     </div>
                 </div>
             </div>
 
             {{-- Item 2 --}}
-            <div class="accordion-item border-0 mb-3 shadow-sm rounded-4 overflow-hidden">
-                <h3 class="accordion-header" id="headingTwo">
+            <div class="accordion-item border-0 border-bottom">
+                <h2 class="accordion-header" id="headingTwo">
                     <button
-                        class="accordion-button collapsed fw-bold text-dark bg-white"
+                        class="accordion-button collapsed fw-medium"
                         type="button"
                         data-bs-toggle="collapse"
                         data-bs-target="#collapseTwo"
                         aria-expanded="false"
                         aria-controls="collapseTwo"
                     >
-                        <i class="bi bi-question-circle-fill text-primary me-3 flex-shrink-0" aria-hidden="true"></i>
-                        Apa saja persyaratan umum yang dibutuhkan?
+                        Bagaimana cara membuat Akun Pelamar?
                     </button>
-                </h3>
+                </h2>
 
                 <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
-                    <div class="accordion-body text-muted bg-white border-top">
-                        <p>Persyaratan umum yang harus dipenuhi antara lain:</p>
-
-                        <ul class="mb-3">
-                            <li>Warga Negara Indonesia (WNI)</li>
-                            <li>Sehat jasmani dan rohani</li>
-                            <li>Tidak sedang menjalani hukuman pidana</li>
-                            <li>Memenuhi kualifikasi pendidikan yang ditentukan</li>
-                            <li>Memiliki pengalaman kerja yang relevan</li>
-                            <li>Tidak memiliki konflik kepentingan dengan BUMD yang bersangkutan</li>
-                        </ul>
-
+                    <div class="accordion-body text-secondary bg-white border-top">
                         <p class="mb-0">
-                            Persyaratan spesifik untuk masing-masing posisi dapat dilihat di halaman detail seleksi.
+                            Klik menu <a href="{{ route('register') }}" class="text-primary fw-medium">Daftar</a> pada bagian atas halaman,
+                            lalu lengkapi data pendaftaran (NIK, nama lengkap, alamat email, kata sandi, dan verifikasi keamanan).
+                            Setelah akun berhasil dibuat, Anda dapat langsung masuk melalui halaman
+                            <a href="{{ route('login') }}" class="text-primary fw-medium">Masuk</a>.
                         </p>
                     </div>
                 </div>
             </div>
 
             {{-- Item 3 --}}
-            <div class="accordion-item border-0 mb-3 shadow-sm rounded-4 overflow-hidden">
-                <h3 class="accordion-header" id="headingThree">
+            <div class="accordion-item border-0 border-bottom">
+                <h2 class="accordion-header" id="headingThree">
                     <button
-                        class="accordion-button collapsed fw-bold text-dark bg-white"
+                        class="accordion-button collapsed fw-medium"
                         type="button"
                         data-bs-toggle="collapse"
                         data-bs-target="#collapseThree"
                         aria-expanded="false"
                         aria-controls="collapseThree"
                     >
-                        <i class="bi bi-question-circle-fill text-primary me-3 flex-shrink-0" aria-hidden="true"></i>
-                        Kapan pengumuman hasil seleksi administrasi?
+                        Saya sudah punya akun, bagaimana mengajukan lamaran?
                     </button>
-                </h3>
+                </h2>
 
                 <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
-                    <div class="accordion-body text-muted bg-white border-top">
+                    <div class="accordion-body text-secondary bg-white border-top">
                         <p class="mb-0">
-                            Pengumuman hasil seleksi administrasi dilakukan paling lambat
-                            <strong>7 hari kerja</strong> setelah batas akhir pendaftaran.
-                            Informasi pengumuman akan dipublikasikan di portal ini dan dapat
-                            dipantau di halaman
-                            <a href="{{ route('seleksi') }}" class="text-primary fw-medium">Seleksi</a>.
+                            Masuk ke akun Anda melalui halaman <a href="{{ route('login') }}" class="text-primary fw-medium">Masuk</a>,
+                            lengkapi data diri pada menu <strong>Profil Saya</strong>, kemudian buka menu <strong>Registrasi</strong>
+                            untuk memilih formasi jabatan yang tersedia, mengunggah dokumen persyaratan, dan menyimpan lamaran.
                         </p>
                     </div>
                 </div>
             </div>
 
             {{-- Item 4 --}}
-            <div class="accordion-item border-0 mb-3 shadow-sm rounded-4 overflow-hidden">
-                <h3 class="accordion-header" id="headingFour">
+            <div class="accordion-item border-0 border-bottom">
+                <h2 class="accordion-header" id="headingFour">
                     <button
-                        class="accordion-button collapsed fw-bold text-dark bg-white"
+                        class="accordion-button collapsed fw-medium"
                         type="button"
                         data-bs-toggle="collapse"
                         data-bs-target="#collapseFour"
                         aria-expanded="false"
                         aria-controls="collapseFour"
                     >
-                        <i class="bi bi-question-circle-fill text-primary me-3 flex-shrink-0" aria-hidden="true"></i>
-                        Apakah saya bisa melamar lebih dari satu posisi?
+                        Dokumen apa saja yang harus diunggah?
                     </button>
-                </h3>
+                </h2>
 
                 <div id="collapseFour" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
-                    <div class="accordion-body text-muted bg-white border-top">
+                    <div class="accordion-body text-secondary bg-white border-top">
                         <p class="mb-0">
-                            Setiap peserta hanya diperbolehkan melamar <strong>satu posisi</strong>
-                            dalam satu periode seleksi. Hal ini berlaku untuk menjaga integritas
-                            dan fokus dalam proses seleksi.
+                            Jenis dokumen persyaratan disesuaikan dengan masing-masing jabatan yang dilamar (daftar rincian dan
+                            templat dokumen jika tersedia dapat dilihat langsung pada tahap unggah berkas di menu <strong>Registrasi</strong>).
+                            Anda juga dapat menyiapkan dokumen pribadi terlebih dahulu di menu <strong>Dokumen</strong> setelah masuk.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Item 5 --}}
+            <div class="accordion-item border-0 border-bottom">
+                <h2 class="accordion-header" id="headingFive">
+                    <button
+                        class="accordion-button collapsed fw-medium"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#collapseFive"
+                        aria-expanded="false"
+                        aria-controls="collapseFive"
+                    >
+                        Bagaimana memantau status seleksi dan pengumuman?
+                    </button>
+                </h2>
+
+                <div id="collapseFive" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                    <div class="accordion-body text-secondary bg-white border-top">
+                        <p class="mb-0">
+                            Informasi pengumuman resmi, tahapan, dan jadwal seleksi dapat dipantau secara berkala melalui halaman
+                            <a href="{{ route('seleksi') }}" class="text-primary fw-medium">Pengumuman</a>. Pengumuman periode
+                            sebelumnya yang telah berakhir dapat diakses melalui halaman
+                            <a href="{{ route('arsip') }}" class="text-primary fw-medium">Arsip</a>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Item 6 --}}
+            <div class="accordion-item border-0 border-bottom">
+                <h2 class="accordion-header" id="headingSix">
+                    <button
+                        class="accordion-button collapsed fw-medium"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#collapseSix"
+                        aria-expanded="false"
+                        aria-controls="collapseSix"
+                    >
+                        Tidak bisa membuka PDF di handphone?
+                    </button>
+                </h2>
+
+                <div id="collapseSix" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                    <div class="accordion-body text-secondary bg-white border-top">
+                        <p class="mb-0">
+                            Pastikan perangkat Anda memiliki aplikasi pembaca PDF (seperti Google Drive PDF Viewer atau Adobe Acrobat Reader)
+                            serta koneksi internet yang stabil. Jika dokumen tidak langsung tampil di browser, unduh file PDF melalui tombol
+                            unduh pada halaman detail pengumuman lalu buka dari folder Unduhan perangkat Anda.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Item 7 --}}
+            <div class="accordion-item border-0 border-bottom">
+                <h2 class="accordion-header" id="headingSeven">
+                    <button
+                        class="accordion-button collapsed fw-medium"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#collapseSeven"
+                        aria-expanded="false"
+                        aria-controls="collapseSeven"
+                    >
+                        Bagaimana jika lupa kata sandi atau butuh bantuan?
+                    </button>
+                </h2>
+
+                <div id="collapseSeven" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                    <div class="accordion-body text-secondary bg-white border-top">
+                        <p class="mb-0">
+                            Apabila lupa kata sandi atau mengalami kendala teknis terkait akun pelamar, silakan hubungi Panitia Seleksi
+                            melalui kontak resmi yang tertera pada bagian bawah halaman agar admin dapat membantu pengaturan ulang kata sandi Anda.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Item 8 --}}
+            <div class="accordion-item border-0">
+                <h2 class="accordion-header" id="headingEight">
+                    <button
+                        class="accordion-button collapsed fw-medium"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#collapseEight"
+                        aria-expanded="false"
+                        aria-controls="collapseEight"
+                    >
+                        Apa manfaat membuat akun lebih awal?
+                    </button>
+                </h2>
+
+                <div id="collapseEight" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                    <div class="accordion-body text-secondary bg-white border-top">
+                        <p class="mb-0">
+                            Dengan membuat akun lebih awal, Anda dapat melengkapi data profil dan menyimpan dokumen persyaratan di menu
+                            <strong>Dokumen</strong> terlebih dahulu. Ketika formasi jabatan dibuka, proses pengajuan lamaran menjadi lebih cepat
+                            karena berkas tersimpan dapat langsung dipilih.
                         </p>
                     </div>
                 </div>
@@ -155,26 +240,31 @@
         </div>
 
         {{-- Form Pertanyaan dari Pengunjung, dipindahkan ke bawah FAQ --}}
-        <div class="card border-0 shadow-sm rounded-4 mt-5 mb-5">
+        <div id="punya-pertanyaan" class="card border-0 shadow-sm rounded-4 mt-5 mb-5">
             <div class="card-body p-4 p-md-5">
 
                 <div class="d-flex align-items-center gap-3 mb-4">
-                    <div
-                        class="rounded-3 bg-primary bg-opacity-10 d-flex align-items-center justify-content-center flex-shrink-0"
-                        style="width:48px;height:48px;"
-                    >
-                        <i class="bi bi-chat-dots-fill text-primary fs-5" aria-hidden="true"></i>
+                    <div class="d-flex align-items-center justify-content-center flex-shrink-0" style="width:40px;height:40px;">
+                        <i class="bi bi-chat-dots-fill fs-2" style="color: #164A8A;" aria-hidden="true"></i>
                     </div>
 
                     <div>
-                        <h2 class="h5 fw-bold mb-0">Punya Pertanyaan?</h2>
+                        <h2 class="h5 fw-bold mb-0" style="color: #0B1F3A;">Punya Pertanyaan?</h2>
                         <p class="text-muted small mb-0">
                             Tulis pertanyaan Anda dan akan kami jawab secepatnya.
                         </p>
                     </div>
                 </div>
 
-                <form id="formPertanyaan" novalidate>
+                @if (session('pertanyaan_success'))
+                    <div class="alert alert-success alert-dismissible fade show rounded-3 border-0 shadow-sm mb-4" role="alert">
+                        <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>
+                        {{ session('pertanyaan_success') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+                    </div>
+                @endif
+
+                <form id="formPertanyaan" method="POST" action="{{ route('pertanyaan.store') }}" novalidate>
                     @csrf
 
                     <div class="mb-3">
@@ -184,12 +274,17 @@
 
                         <input
                             type="text"
-                            class="form-control rounded-3"
+                            class="form-control rounded-3 @error('nama') is-invalid @enderror"
                             id="inputNama"
                             name="nama"
+                            value="{{ old('nama') }}"
                             placeholder="Masukkan nama lengkap Anda"
                             autocomplete="name"
+                            required
                         >
+                        @error('nama')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
 
                     <div class="mb-3">
@@ -199,12 +294,17 @@
 
                         <input
                             type="email"
-                            class="form-control rounded-3"
+                            class="form-control rounded-3 @error('email') is-invalid @enderror"
                             id="inputEmail"
                             name="email"
+                            value="{{ old('email') }}"
                             placeholder="contoh@email.com"
                             autocomplete="email"
+                            required
                         >
+                        @error('email')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
 
                     <div class="mb-4">
@@ -213,32 +313,27 @@
                         </label>
 
                         <textarea
-                            class="form-control rounded-3"
+                            class="form-control rounded-3 @error('pertanyaan') is-invalid @enderror"
                             id="inputPertanyaan"
                             name="pertanyaan"
                             rows="4"
                             placeholder="Tuliskan pertanyaan Anda di sini..."
-                        ></textarea>
+                            required
+                        >{{ old('pertanyaan') }}</textarea>
+                        @error('pertanyaan')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
 
                     <div class="d-flex align-items-center gap-3 flex-wrap">
                         <button
-                            type="button"
+                            type="submit"
                             id="btnKirimPertanyaan"
-                            class="btn btn-primary px-5 py-2 rounded-pill"
-                            style="cursor: pointer; opacity: 0.65; pointer-events: none;"
-                            aria-disabled="true"
-                            tabindex="-1"
-                            title="Fitur pengiriman pertanyaan sedang dalam pengembangan"
+                            class="btn btn-primary px-5 py-2 rounded-pill fw-semibold"
                         >
                             <i class="bi bi-send me-2" aria-hidden="true"></i>
                             Kirim Pertanyaan
                         </button>
-
-                        <span class="text-muted small">
-                            <i class="bi bi-clock me-1" aria-hidden="true"></i>
-                            Fitur pengiriman sedang dalam pengembangan
-                        </span>
                     </div>
                 </form>
 

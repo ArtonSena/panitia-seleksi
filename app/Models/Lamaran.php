@@ -11,6 +11,15 @@ class Lamaran extends Model
 {
     use HasFactory;
 
+    public const STATUS_DRAFT = 'draft';
+    public const STATUS_REGISTRASI = 'registrasi';
+    public const STATUS_PERBAIKAN_BERKAS = 'perbaikan_berkas';
+    public const STATUS_PERBAIKAN_DIKIRIM = 'perbaikan_dikirim';
+    public const STATUS_ADMINISTRASI_DITERIMA = 'administrasi_diterima_panitia';
+    public const STATUS_LOLOS_ADMINISTRASI = 'lolos_administrasi';
+    public const STATUS_UJI_KOMPETENSI = 'uji_kompetensi';
+    public const STATUS_GUGUR = 'gugur';
+
     protected $table = 'lamarans';
 
     protected $fillable = [
@@ -20,6 +29,38 @@ class Lamaran extends Model
         'status',
         'catatan',
     ];
+
+    /**
+     * Daftar status resmi lamaran untuk Review Admin dan Status Pelamar.
+     *
+     * @return array<string, string>
+     */
+    public static function statusOptions(): array
+    {
+        return [
+            self::STATUS_REGISTRASI => 'Registrasi',
+            self::STATUS_PERBAIKAN_BERKAS => 'Perbaikan Berkas',
+            self::STATUS_PERBAIKAN_DIKIRIM => 'Perbaikan Dikirim',
+            self::STATUS_ADMINISTRASI_DITERIMA => 'Administrasi Diterima Panitia',
+            self::STATUS_LOLOS_ADMINISTRASI => 'Lolos Administrasi',
+            self::STATUS_UJI_KOMPETENSI => 'Uji Kompetensi',
+            self::STATUS_GUGUR => 'Gugur',
+        ];
+    }
+
+    public function getStatusLabelAttribute(): string
+    {
+        $key = strtolower((string) $this->status);
+        $map = self::statusOptions() + [
+            'dikirim' => 'Registrasi',
+            'approve' => 'Approve',
+            'approved' => 'Approve',
+            'disetujui' => 'Approve',
+            'diterima' => 'Approve',
+        ];
+
+        return $map[$key] ?? ucfirst(str_replace('_', ' ', (string) $this->status));
+    }
 
     protected static function booted(): void
     {

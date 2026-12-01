@@ -11,6 +11,10 @@ class LamaranDokumen extends Model
 {
     use HasFactory;
 
+    public const STATUS_PENDING = 'Pending';
+    public const STATUS_APPROVED = 'Approved';
+    public const STATUS_REJECTED = 'Rejected';
+
     protected $table = 'lamaran_dokumens';
 
     protected $fillable = [
@@ -21,6 +25,8 @@ class LamaranDokumen extends Model
         'file_path',
         'file_original_name',
         'is_tambahan',
+        'status',
+        'catatan',
     ];
 
     protected function casts(): array

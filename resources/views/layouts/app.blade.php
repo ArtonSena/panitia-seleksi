@@ -409,20 +409,25 @@
         /* 4 Kartu Putih (kanan hero) — BUMD, Kredibel, Objektif, Unggul */
         .hero-glass-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            max-width: 480px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-auto-rows: 1fr;
+            gap: 8px;
+            width: 100%;
+            max-width: 370px;
             margin-left: auto;
+            margin-right: clamp(16px, 3.5vw, 48px);
         }
 
         .hero-glass-card {
             background: rgba(255, 255, 255, 0.93);
             border: 1px solid rgba(220, 224, 230, 0.85);
-            border-radius: 10px;
-            padding: 14px 12px;
+            border-radius: 9px;
+            padding: 10px 10px;
+            height: 100%;
             display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: center;
             text-align: center;
             backdrop-filter: blur(6px);
             -webkit-backdrop-filter: blur(6px);
@@ -436,33 +441,33 @@
         }
 
         .hero-cat-icon-wrapper {
-            width: 36px;
-            height: 36px;
+            width: 28px;
+            height: 28px;
             border-radius: 8px;
             background: transparent;
-            color: #1a3560;
+            color: #000000;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.2rem;
+            font-size: 1.05rem;
             transition: color 0.2s ease;
         }
 
         .hero-glass-card:hover .hero-cat-icon-wrapper {
-            color: #2c5282;
+            color: #000000;
         }
 
         .hero-cat-title {
-            color: #1a3560;
-            font-size: 0.95rem;
+            color: #000000;
+            font-size: 0.85rem;
             font-weight: 600;
             letter-spacing: 0px;
-            margin-bottom: 2px;
+            margin-bottom: 1px;
         }
 
         .hero-cat-desc {
-            color: #6b7280 !important;
-            font-size: 0.75rem;
+            color: #000000 !important;
+            font-size: 0.7rem;
             font-weight: 400;
         }
 
@@ -1063,26 +1068,27 @@
             }
 
             .hero-glass-grid {
-                gap: 10px;
-                max-width: 460px;
+                gap: 8px;
+                max-width: 350px;
+                margin-right: clamp(12px, 3vw, 40px);
             }
 
             .hero-glass-card {
-                padding: 12px 10px;
+                padding: 9px 8px;
             }
 
             .hero-cat-icon-wrapper {
-                width: 32px;
-                height: 32px;
-                font-size: 1.1rem;
+                width: 26px;
+                height: 26px;
+                font-size: 1rem;
             }
 
             .hero-cat-title {
-                font-size: 0.9rem;
+                font-size: 0.82rem;
             }
 
             .hero-cat-desc {
-                font-size: 0.72rem;
+                font-size: 0.68rem;
             }
         }
 
@@ -1105,12 +1111,15 @@
             }
 
             .hero-glass-grid {
-                grid-template-columns: 1fr 1fr;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 8px;
+                max-width: 400px;
+                margin-left: 0;
+                margin-right: auto;
             }
 
             .hero-glass-card {
-                padding: 12px 10px;
+                padding: 10px 8px;
             }
 
             .info-nav-section {
@@ -1152,22 +1161,29 @@
             }
 
             .hero-cat-icon-wrapper {
-                width: 30px;
-                height: 30px;
-                font-size: 1rem;
+                width: 26px;
+                height: 26px;
+                font-size: 0.95rem;
             }
 
             .hero-cat-title {
-                font-size: 0.88rem;
+                font-size: 0.8rem;
+            }
+
+            .hero-cat-desc {
+                font-size: 0.68rem;
             }
 
             .hero-glass-grid {
-                grid-template-columns: 1fr 1fr;
-                gap: 7px;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 6px;
+                max-width: 100%;
+                margin-left: 0;
+                margin-right: 0;
             }
 
             .hero-glass-card {
-                padding: 11px 9px;
+                padding: 8px 6px;
             }
 
             .info-nav-section {

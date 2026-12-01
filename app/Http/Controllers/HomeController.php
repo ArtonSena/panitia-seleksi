@@ -2,8 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\KonfirmasiPertanyaanMail;
 use App\Models\PengumumanDetail;
+use App\Models\Pertanyaan;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -86,5 +93,51 @@ class HomeController extends Controller
             ?: (Str::slug($pengumumanDetail->judul ?: 'pengumuman') . '.pdf');
 
         return Storage::disk('public')->download($pengumumanDetail->file_pdf, $downloadName);
+    }
+
+    /**
+     * Menyimpan pertanyaan dari formulir halaman FAQ publik.
+     */
+    public function storePertanyaan(Request $request): RedirectResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'nama' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:150'],
+            'pertanyaan' => ['required', 'string', 'min:5', 'max:2000'],
+        ], [
+            'nama.required' => 'Nama lengkap wajib diisi.',
+            'nama.max' => 'Nama lengkap maksimal 120 karakter.',
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format alamat email tidak valid.',
+            'email.max' => 'Alamat email maksimal 150 karakter.',
+            'pertanyaan.required' => 'Pertanyaan wajib diisi.',
+            'pertanyaan.min' => 'Pertanyaan minimal 5 karakter.',
+            'pertanyaan.max' => 'Pertanyaan maksimal 2000 karakter.',
+        ]);
+
+        if ($validator->fails()) {
+            return redirect(route('dasar-hukum') . '#punya-pertanyaan')
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        $validated = $validator->validated();
+
+        $pertanyaan = Pertanyaan::create([
+            'nama' => trim($validated['nama']),
+            'email' => trim($validated['email']),
+            'pertanyaan' => trim($validated['pertanyaan']),
+            'status' => Pertanyaan::STATUS_BARU,
+        ]);
+
+        try {
+            Mail::to($pertanyaan->email, $pertanyaan->nama)
+                ->send(new KonfirmasiPertanyaanMail($pertanyaan));
+        } catch (\Throwable $e) {
+            Log::warning('Gagal mengirim email konfirmasi pertanyaan #' . $pertanyaan->id . ': ' . $e->getMessage());
+        }
+
+        return redirect(route('dasar-hukum') . '#punya-pertanyaan')
+            ->with('pertanyaan_success', 'Pertanyaan Anda berhasil dikirim dan akan segera ditinjau oleh Panitia Seleksi.');
     }
 }
